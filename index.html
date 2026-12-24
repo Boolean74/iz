@@ -2,8 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<title>İz: mağarada bir gün</title>
-<meta name="claude:search" content="Tarih öncesinde geçen kısa, dokunmatik bir hayatta kalma oyunu. Oyuncu Toroslar'da bir mağarada uyanır, taşla ateş yakar, dağ keçisi avlar, odun toplar, duvara resim yapar. Kızıl aşı boyası ve ateş ışığıyla çizilmiş, telefonda oynanan hikâyeli bir oyun. Prehistoric survival story game in Turkish.">
+<title>İz: geçmişte bir gün</title>
+<meta name="claude:search" content="Geçmişte bir gün yaşanan kısa, dokunmatik bir oyun. İki çağ var: MÖ 14.000'de Toroslar ve 1300'de Söğüt. Oyuncu Toroslar'da bir mağarada uyanır, taşla ateş yakar, dağ keçisi avlar, odun toplar, duvara resim yapar. Kızıl aşı boyası ve ateş ışığıyla çizilmiş, telefonda oynanan hikâyeli bir oyun. Prehistoric survival story game in Turkish.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@400;500;700&display=swap">
 <style>
@@ -20,6 +20,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
 #acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 button{font:500 20px/1.1 Grenze,Georgia,serif;color:var(--ink);background:#3a1a18;border:0;border-radius:15px 11px 17px 10px;padding:14px 22px;min-height:50px;pointer-events:auto;cursor:pointer;touch-action:manipulation}
 button.go{background:var(--ochre);color:#fff6e6}
+#acts .genis{flex-basis:100%;max-width:300px}
+#rep button:not(.go){background:#e0cfb2;color:#26130f}
 button.on{box-shadow:inset 0 0 0 3px var(--ink)}
 button:disabled{opacity:.45}
 button:focus-visible{outline:3px solid #fff6e6;outline-offset:3px}
@@ -27,7 +29,7 @@ button:focus-visible{outline:3px solid #fff6e6;outline-offset:3px}
 #cnt{position:fixed;top:20px;left:22px;font-size:18px;text-shadow:0 0 8px #170b10}
 #title{position:fixed;left:0;right:0;top:12%;text-align:center;padding:0 22px;pointer-events:none;text-shadow:0 0 24px #1b1a35}
 #title h1{font-size:clamp(88px,27vw,132px);line-height:.8;margin:0 0 16px;font-weight:700}
-#title p{margin:0;font-size:21px}
+#title p{margin:0;font-size:21px;white-space:pre-line;text-shadow:0 1px 3px #170b10,0 0 16px #170b10}
 #year{position:fixed;left:0;right:0;top:22%;text-align:center;font-weight:700;font-size:clamp(52px,16vw,92px);line-height:1;pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 0 26px #170b10}
 #rep{position:fixed;inset:0;overflow:auto;background:#efe5d3;color:#26130f;-webkit-user-select:text;user-select:text}
 #rep div{max-width:560px;margin:0 auto;padding:30px 22px 50px}
@@ -43,7 +45,7 @@ button:focus-visible{outline:3px solid #fff6e6;outline-offset:3px}
 </head>
 <body>
 <canvas id="c" aria-label="Oyun alanı"></canvas>
-<div id="title"><h1>İz</h1><p>MÖ 14.000, Toroslar.<br>Hava soğuk, ateş sönmüş.<br>Burada bir gün yaşa.</p></div>
+<div id="title"><h1>İz</h1><p id="cag"></p></div>
 <div id="year" hidden></div>
 <div id="cnt"></div>
 <div id="top"><p id="say" aria-live="polite"></p></div>
@@ -51,14 +53,13 @@ button:focus-visible{outline:3px solid #fff6e6;outline-offset:3px}
 <button id="snd">Sesi kapat</button>
 <div id="rep" hidden><div>
   <canvas id="shot" width="1000" height="760"></canvas>
-  <h2>Adı bilinmeyen kişi</h2>
-  <p class="d">MÖ 14.000 dolayları, Toros Dağları</p>
+  <h2 id="rad"></h2>
+  <p class="d" id="rtar"></p>
   <p id="r1"></p><p id="r2"></p><p id="r3"></p>
-  <button class="go" id="again">Başka bir gün yaşa</button>
-  <small>Mağara ve bu kişi kurgudur. Taşla ateş yakmak, dağ keçisi avı, uzaktan gelen deniz kabukları ve aşı boyasıyla el izi bırakmak ise Buzul Çağı insanlarının gerçek hayatından alındı.</small>
+  <button class="go" id="again">Başka bir gün yaşa</button> <button id="diger"></button>
+  <small id="rnot"></small>
 </div></div>
 <script>
-{
 const $=i=>document.getElementById(i), cv=$('c'), g=cv.getContext('2d');
 const {sin,cos,PI,min,max,abs,hypot,random}=Math, TAU=PI*2;
 const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a=0,b=1)=>max(a,min(b,v)), rnd=(a,b)=>a+random()*(b-a);
@@ -66,7 +67,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=max(1,w|0);c.height=max(1,h|0);return c};
 function seeded(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
 let W=0,H=0,D=1,u=1,T=0,wall,old,paint,hands,mask,land={};
-let S, scene, P={x:0,y:0,on:false}, parts=[];
+let S, scene, P={x:0,y:0,on:false,n:0}, parts=[];
 const fresh=()=>({strikes:0,hunt:null,throws:0,wood:0,burnt:0,shared:null,len:0,box:null,hand:null,hand2:null});
 
 /* ---------- Ses ---------- */
@@ -196,7 +197,7 @@ function getLand(n){if(land[n])return land[n];const p=PAL[n],cc=mk(W*D,H*D),c=cc
  let q;if(!p.open)sky(c,p);
  if(p.stars)for(let i=0;i<170;i++){c.globalAlpha=.3+r()*.7;c.fillStyle='#fff3dd';c.beginPath();c.arc(r()*W,r()*H*.5,.5+r()*1.1,0,TAU);c.fill()}c.globalAlpha=1;
  if(p.sun){const [col,x,y]=p.sun;q=c.createRadialGradient(W*x,H*y,0,W*x,H*y,H*.3);q.addColorStop(0,col);q.addColorStop(.12,col+'99');q.addColorStop(1,col+'00');c.fillStyle=q;c.fillRect(0,0,W,H)}
- ridge(c,H*.6,H*.23,5,p.far,p.snow);ridge(c,H*.62,H*.13,19,p.mid,p.snow&&n!=='night'?null:null);ridge(c,H*.64,H*.05,43,p.near);
+ const am=p.amp||1,sd=p.seed||0;ridge(c,H*.6,H*.23*am,5+sd,p.far,p.snow);ridge(c,H*.62,H*.13*am,19+sd,p.mid);ridge(c,H*.64,H*.05,43+sd,p.near);
  q=c.createLinearGradient(0,H*.6,0,H);q.addColorStop(0,p.gr[0]);q.addColorStop(1,p.gr[1]);c.fillStyle=q;c.beginPath();c.moveTo(0,H);c.lineTo(0,H*.63);c.bezierCurveTo(W*.3,H*.6,W*.65,H*.66,W,H*.62);c.lineTo(W,H);c.fill();
  for(let i=0;i<150;i++){const y=H*(.65+r()*.35),x=r()*W,k=(y/H-.55)*3.2*u;c.strokeStyle=i%3?p.gr[1]:p.sky[1];c.globalAlpha=i%3?.55:.3;c.lineWidth=1.3*k+.4;for(let j=-2;j<3;j++){c.beginPath();c.moveTo(x+j*2*k,y);c.quadraticCurveTo(x+j*3*k,y-6*k,x+j*5*k+3*k,y-(12-abs(j)*2)*k);c.stroke()}}c.globalAlpha=1;
  if(p.trees)for(let i=0;i<46;i++){const y=H*(.6+i/46*.12),x=r()*W,k=(.5+i/60)*u;c.fillStyle='#3a2a24';c.fillRect(x-2*k,y-8*k,4*k,10*k);c.fillStyle=i%2?'#2f5a47':'#407055';c.beginPath();c.moveTo(x-15*k,y-6*k);c.quadraticCurveTo(x-3*k,y-22*k,x,y-56*k);c.quadraticCurveTo(x+3*k,y-22*k,x+15*k,y-6*k);c.fill()}
@@ -216,10 +217,10 @@ function resize(){const w=innerWidth,h=innerHeight;if(!w||!h||(w===W&&h===H))ret
 
 /* ---------- Sahneler ---------- */
 const SC={
-baslik:{in(){S=fresh();paint.getContext('2d').clearRect(0,0,W,H);hands.getContext('2d').clearRect(0,0,W,H);buildWall();$('title').hidden=false;say('');hint('');acts(['Uyan',()=>go('ates'),'go']);A.mix(.12,0)},
+baslik:{in(){S=fresh();paint.getContext('2d').clearRect(0,0,W,H);hands.getContext('2d').clearRect(0,0,W,H);buildWall();$('title').hidden=false;baslikYaz('magara');A.mix(.12,0)},
  out(){$('title').hidden=true},
- draw(dt){g.drawImage(getLand('night'),0,0,W,H);drawSnow(dt);mouth('#3a2836');hearth(g,W*.62,H*.83,.8*u,false);man(g,W*.36,H*.845,1.35*u,{pose:'sit',t:T*.7,fur:'#4d3340',edge:'#8d7f9e',skin:'#8a5f5c'});
-  if((T%3.4)<1.4){const k=(T%3.4)/1.4;g.globalAlpha=(1-k)*.35;g.fillStyle='#d9d3e6';g.beginPath();g.arc(W*.36+(22+k*24)*u,H*.845-(78+k*12)*u,(4+k*10)*u,0,TAU);g.fill();g.globalAlpha=1}}},
+ draw(dt){g.drawImage(getLand('night'),0,0,W,H);drawSnow(dt);mouth('#3a2836');hearth(g,W*.62,H*.755,.8*u,false);man(g,W*.36,H*.77,1.35*u,{pose:'sit',t:T*.7,fur:'#4d3340',edge:'#8d7f9e',skin:'#8a5f5c'});
+  if((T%3.4)<1.4){const k=(T%3.4)/1.4;g.globalAlpha=(1-k)*.35;g.fillStyle='#d9d3e6';g.beginPath();g.arc(W*.36+(22+k*24)*u,H*.77-(78+k*12)*u,(4+k*10)*u,0,TAU);g.fill();g.globalAlpha=1}}},
 
 ates:{in(){this.ph=0;this.em=0;this.heat=0;this.str=0;this.fl=0;this.lit=0;this.sx=W*.7;this.sy=H*.5;this.lx=null;this.tired=0;say('Karanlık. Parmakların uyuşmuş.\nElinde iki taş var.');hint('Çakmaktaşını kaya üzerinde hızla sürt');acts();A.mix(.09,0)},
  draw(dt){const x=FX(),y=FY(),kx=W/2,ky=H*.6;
@@ -357,7 +358,7 @@ muze:{in(){say('');hint('');acts();const s=$('shot'),c=s.getContext('2d');let cx
   $('r1').textContent=(S.hunt==='keci'?'Bu mağarada yaşayan kişi iyi bir avcıydı. Son öğünü dağ keçisiydi':'Bu mağarada yaşayan kişi o gün aç kalma tehlikesi atlattı. Avdan eli boş döndü, kök toplayarak doydu')+(S.burnt>2?' ve ateşini bütün gece canlı tuttu.':S.burnt?' ve ateşini elindeki odunla idare etti.':'. Ateşi gece erken söndü.');
   $('r2').textContent=S.shared?'Yalnız değildi. Duvarda yan yana iki el, yerde denizden gelmiş bir kabuk var. Aynı dili konuşup konuşmadıkları bilinmiyor. Aynı ateşi paylaştıkları kesin.':'Yanına biri geldi ve kalmadı. Girişteki ayak izleri dönüp gidiyor. Duvarda tek bir el var.';
   $('r3').textContent=S.len>.15?'Duvardaki resmin anlamı tartışılıyor. Belki bir av, belki bir harita, belki yalnızca güzel geçen bir gün. Doğrusunu bir tek sen biliyorsun.':'Duvara resim çizmedi. Yalnızca elini bıraktı. Bazen bu da yeter.';
-  $('rep').hidden=false;$('rep').scrollTop=0;$('snd').hidden=true;A.mix(.03,.2)},out(){$('rep').hidden=true;$('snd').hidden=false},draw(){g.fillStyle='#efe5d3';g.fillRect(0,0,W,H)}}
+  rapor({ad:'Adı bilinmeyen kişi',tarih:'MÖ 14.000 dolayları, Toros Dağları',not:'Mağara ve bu kişi kurgudur. Taşla ateş yakmak, dağ keçisi avı, uzaktan gelen deniz kabukları ve aşı boyasıyla el izi bırakmak ise Buzul Çağı insanlarının gerçek hayatından alındı.'})},out(){raporKapat()},draw(){g.fillStyle='#efe5d3';g.fillRect(0,0,W,H)}}
 };
 function rock(r,a,b,seed){const z=seeded(seed),p=[];for(let i=0;i<9;i++){const t=i/9*TAU,d=r*u*(.8+z()*.34);p.push([cos(t)*d*1.12,sin(t)*d*.86])}g.fillStyle=a;g.beginPath();p.forEach(q=>g.lineTo(...q));g.fill();g.fillStyle=b;g.beginPath();g.moveTo(...p[5]);g.lineTo(...p[6]);g.lineTo(...p[7]);g.lineTo(...p[8]);g.lineTo(r*.15*u,-r*.05*u);g.fill();g.strokeStyle='#170b1066';g.lineWidth=1.5;g.beginPath();g.moveTo(r*.15*u,-r*.05*u);g.lineTo(...p[2]);g.moveTo(r*.15*u,-r*.05*u);g.lineTo(...p[4]);g.stroke()}
 function relic(q,al){g.save();g.globalAlpha=al;g.translate(q.x*W,q.y*H);g.scale(u,u);g.lineCap='round';
@@ -372,7 +373,7 @@ function relic(q,al){g.save();g.globalAlpha=al;g.translate(q.x*W,q.y*H);g.scale(
 /* ---------- Döngü ---------- */
 function enter(n){if(scene&&scene.out)scene.out();scene=SC[n];iz.name=n;parts=[];P.on=false;scene.in()}
 const pos=e=>{P.x=e.clientX;P.y=e.clientY};
-cv.addEventListener('pointerdown',e=>{A.init();pos(e);P.on=true;try{cv.setPointerCapture(e.pointerId)}catch{}});
+cv.addEventListener('pointerdown',e=>{A.init();pos(e);P.on=true;P.n++;try{cv.setPointerCapture(e.pointerId)}catch{}});
 cv.addEventListener('pointermove',e=>{if(P.on)pos(e)});
 for(const t of ['pointerup','pointercancel'])cv.addEventListener(t,()=>{P.on=false;if(t==='pointerup')A.init()});
 // iOS: uzun basışta büyüteç, kenardan kaydırmada geri gitme olmasın
@@ -380,14 +381,29 @@ cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(!e.target.closest('#rep'))e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(A.ac)(document.hidden?A.ac.suspend():A.ac.resume()).catch(()=>{})});
-$('again').onclick=()=>go('baslik');addEventListener('resize',resize);
+/* ---------- Çağ seçimi ve müze yazısı ---------- */
+const CAG={
+ magara:{ad:'MÖ 14.000',yer:'mağarada',giris:'baslik',ilk:'ates',basla:'Uyan',yazi:'Toroslar\'da bir mağara.\nHava soğuk, ateş sönmüş.'},
+ sogut:{ad:'1300, Söğüt',yer:'Söğüt\'te',giris:'baslikSogut',ilk:'demir',basla:'Güne başla',yazi:'Osman Bey\'in obası.\nBugün kendi bıçağını döveceksin.'}};
+let cag='magara';
+function baslikYaz(n){cag=n;const c=CAG[n];$('cag').textContent=c.yazi;say('');hint('Hangi çağda uyanmak istersin?');
+ acts(...Object.keys(CAG).filter(k=>SC[CAG[k].giris]).map(k=>[CAG[k].ad,()=>{if(k!==cag)go(CAG[k].giris)},k===n?'on':'']),[c.basla,()=>go(c.ilk),'go genis'])}
+function rapor({ad,tarih,p,not}){$('rad').textContent=ad;$('rtar').textContent=tarih;$('rnot').textContent=not;if(p)p.forEach((t,i)=>$('r'+(i+1)).textContent=t);
+ const d=cag==='magara'?'sogut':'magara';$('diger').hidden=!SC[CAG[d].giris];$('diger').textContent=`Bir gün de ${CAG[d].yer} yaşa`;$('diger').onclick=()=>go(CAG[d].giris);
+ $('rep').hidden=false;$('rep').scrollTop=0;$('snd').hidden=true;A.mix(.03,.2)}
+function raporKapat(){$('rep').hidden=true;$('snd').hidden=false}
+$('again').onclick=()=>go(CAG[cag].giris);addEventListener('resize',resize);
 let last=0;function loop(t){requestAnimationFrame(loop);const dt=min(.05,(t-last)/1000||.016);last=t;T+=dt;resize();if(!W)return;g.setTransform(D,0,0,D,0,0);
  scene.draw(dt);A.tick(dt);
  if(fadeTo){fade=min(1,fade+dt*2.2);if(fade>=1){const n=fadeTo;fadeTo=null;enter(n)}}else fade=max(0,fade-dt*1.5);
  if(fade>0){g.fillStyle=`rgba(23,11,16,${fade})`;g.fillRect(0,0,W,H)}}
 const iz=window.iz={get S(){return S},SC,go,name:''};
-resize();if(!W){W=390;H=740}enter('baslik');requestAnimationFrame(loop);
-}
+</script>
+<script src="sogut.js?v=1"></script>
+<script>
+resize();if(!W){W=390;H=740}
+{const c=CAG[new URLSearchParams(location.search).get('cag')]||CAG.magara;enter(SC[c.giris]?c.giris:'baslik')}
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
