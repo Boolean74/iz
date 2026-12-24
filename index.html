@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>İz: geçmişte bir gün</title>
-<meta name="claude:search" content="Geçmişte bir gün yaşanan kısa, dokunmatik bir oyun. Dört çağ var: MÖ 14.000'de Toroslar, MÖ 1320'de Akdeniz, 1300'de Söğüt ve 1453'te İstanbul. Oyuncu Toroslar'da bir mağarada uyanır, taşla ateş yakar, dağ keçisi avlar, odun toplar, duvara resim yapar. Kızıl aşı boyası ve ateş ışığıyla çizilmiş, telefonda oynanan hikâyeli bir oyun. Prehistoric survival story game in Turkish.">
+<meta name="claude:search" content="Geçmişte bir gün yaşanan kısa, dokunmatik bir oyun. Beş çağ var: MÖ 14.000'de Toroslar, MÖ 9500'de Göbeklitepe, MÖ 1320'de Akdeniz, 1300'de Söğüt ve 1453'te İstanbul. Oyuncu Toroslar'da bir mağarada uyanır, taşla ateş yakar, dağ keçisi avlar, odun toplar, duvara resim yapar. Kızıl aşı boyası ve ateş ışığıyla çizilmiş, telefonda oynanan hikâyeli bir oyun. Prehistoric survival story game in Turkish.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@400;500;700&display=swap">
 <style>
@@ -390,6 +390,7 @@ document.addEventListener('visibilitychange',()=>{if(A.ac)(document.hidden?A.ac.
 /* ---------- Çağ seçimi ve müze yazısı ---------- */
 const CAG={
  magara:{ad:'Mağara',yer:'mağarada',giris:'baslik',ilk:'ates',basla:'Uyan',yazi:'MÖ 14.000, Toroslar.\nHava soğuk, ateş sönmüş.'},
+ gobek:{ad:'Göbeklitepe',yer:'Göbeklitepe\'de',giris:'baslikGobek',yazi:'MÖ 9500, Göbeklitepe.\nBir taşı birlikte diken insanlar.'}, // devamı gobek.js'de
  deniz:{ad:'Akdeniz',giris:'baslikDeniz'}, // ayrıntısı deniz.js'de
  sogut:{ad:'Söğüt',yer:'Söğüt\'te',giris:'baslikSogut',gerek:'oba',ilk:'demir',basla:'Güne başla',yazi:'Osman Bey\'in obası.\nBugün kendi bıçağını döveceksin.'}};
 let cag='magara';
@@ -412,6 +413,7 @@ const iz=window.iz={get S(){return S},SC,go,name:''};
 <script src="sogut-yil.js?v=4"></script>
 <script src="deniz.js?v=4"></script>
 <script src="istanbul.js?v=4"></script>
+<script src="gobek.js?v=5"></script>
 <script>
 resize();if(!W){W=390;H=740}
 {const c=CAG[new URLSearchParams(location.search).get('cag')]||CAG.magara;enter(SC[c.gerek||c.giris]?c.giris:'baslik')}
