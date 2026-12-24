@@ -9,7 +9,7 @@ Object.assign(PAL,{
 const MEV=[{ad:'Bahar',pal:'bahar'},{ad:'Yaz',pal:'ogle'},{ad:'Güz',pal:'guz'},{ad:'Kış',pal:'kis'},{ad:'Bahar',pal:'bahar'}];
 const KISLIK=7; // kışı eksiksiz geçirmeye yeten erzak
 const yilPal=()=>MEV[min(4,S.mev||0)].pal;
-Object.assign(CAG.sogut,{yazi:'Osman Bey\'in obası.\nBurada bir yıl yaşa.',basla:'Yıla başla'});
+Object.assign(CAG.sogut,{yazi:'1300, Osman Bey\'in obası.\nBurada bir yıl yaşa.',basla:'Yıla başla'});
 
 /* ---------- Kayıt ---------- */
 const KAYIT={ad:'iz-sogut',
