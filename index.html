@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>İz: geçmişte bir gün</title>
-<meta name="claude:search" content="Geçmişte bir gün yaşanan kısa, dokunmatik bir oyun. İki çağ var: MÖ 14.000'de Toroslar ve 1300'de Söğüt. Oyuncu Toroslar'da bir mağarada uyanır, taşla ateş yakar, dağ keçisi avlar, odun toplar, duvara resim yapar. Kızıl aşı boyası ve ateş ışığıyla çizilmiş, telefonda oynanan hikâyeli bir oyun. Prehistoric survival story game in Turkish.">
+<meta name="claude:search" content="Geçmişte bir gün yaşanan kısa, dokunmatik bir oyun. Üç çağ var: MÖ 14.000'de Toroslar, MÖ 1320'de Akdeniz ve 1300'de Söğüt. Oyuncu Toroslar'da bir mağarada uyanır, taşla ateş yakar, dağ keçisi avlar, odun toplar, duvara resim yapar. Kızıl aşı boyası ve ateş ışığıyla çizilmiş, telefonda oynanan hikâyeli bir oyun. Prehistoric survival story game in Turkish.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@400;500;700&display=swap">
 <style>
@@ -23,6 +23,7 @@ button.go{background:var(--ochre);color:#fff6e6}
 #acts .genis{flex-basis:100%;max-width:300px}
 #rep button:not(.go){background:#e0cfb2;color:#26130f}
 #acts .yari{flex:0 1 44%;max-width:150px}
+#acts .az{padding:12px 13px;font-size:17px}
 #acts .boya{width:46px;min-height:46px;padding:0;border-radius:12px}
 #acts .boya.on{box-shadow:0 0 0 3px #26141a,0 0 0 6px var(--ink)}
 button.on{box-shadow:inset 0 0 0 3px var(--ink)}
@@ -386,14 +387,15 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(A.ac)(document.hidden?A.ac.suspend():A.ac.resume()).catch(()=>{})});
 /* ---------- Çağ seçimi ve müze yazısı ---------- */
 const CAG={
- magara:{ad:'MÖ 14.000',yer:'mağarada',giris:'baslik',ilk:'ates',basla:'Uyan',yazi:'Toroslar\'da bir mağara.\nHava soğuk, ateş sönmüş.'},
- sogut:{ad:'1300, Söğüt',yer:'Söğüt\'te',giris:'baslikSogut',gerek:'oba',ilk:'demir',basla:'Güne başla',yazi:'Osman Bey\'in obası.\nBugün kendi bıçağını döveceksin.'}};
+ magara:{ad:'Mağara',yer:'mağarada',giris:'baslik',ilk:'ates',basla:'Uyan',yazi:'MÖ 14.000, Toroslar.\nHava soğuk, ateş sönmüş.'},
+ deniz:{ad:'Akdeniz',giris:'baslikDeniz'}, // ayrıntısı deniz.js'de
+ sogut:{ad:'Söğüt',yer:'Söğüt\'te',giris:'baslikSogut',gerek:'oba',ilk:'demir',basla:'Güne başla',yazi:'Osman Bey\'in obası.\nBugün kendi bıçağını döveceksin.'}};
 let cag='magara';
 const cagVar=k=>SC[CAG[k].giris]&&SC[CAG[k].gerek||CAG[k].giris];
 function baslikYaz(n){cag=n;const c=CAG[n];$('cag').textContent=c.yazi;say('');hint('Hangi çağda uyanmak istersin?');
  acts(...Object.keys(CAG).filter(cagVar).map(k=>[CAG[k].ad,()=>{if(k!==cag)go(CAG[k].giris)},k===n?'on':'']),...(c.devam&&c.devam()?[['Devam et',c.devam(),'go yari'],['Baştan başla',()=>go(c.ilk),'yari']]:[[c.basla,()=>go(c.ilk),'go genis']]))}
 function rapor({ad,tarih,p,not}){$('rad').textContent=ad;$('rtar').textContent=tarih;$('rnot').textContent=not;$('r4').textContent='';if(p)p.forEach((t,i)=>$('r'+(i+1)).textContent=t);$('r4').hidden=!$('r4').textContent;
- const d=cag==='magara'?'sogut':'magara';$('diger').hidden=!cagVar(d);$('diger').textContent=`Bir gün de ${CAG[d].yer} yaşa`;$('diger').onclick=()=>go(CAG[d].giris);
+ const v=Object.keys(CAG).filter(cagVar),d=v[(v.indexOf(cag)+1)%v.length];$('diger').hidden=d===cag;$('diger').textContent=`Bir gün de ${CAG[d].yer} yaşa`;$('diger').onclick=()=>go(CAG[d].giris);
  $('rep').hidden=false;$('rep').scrollTop=0;$('snd').hidden=true;A.mix(.03,.2)}
 function raporKapat(){$('rep').hidden=true;$('snd').hidden=false}
 $('again').onclick=()=>go(CAG[cag].giris);addEventListener('resize',resize);
@@ -403,8 +405,9 @@ let last=0;function loop(t){requestAnimationFrame(loop);const dt=min(.05,(t-last
  if(fade>0){g.fillStyle=`rgba(23,11,16,${fade})`;g.fillRect(0,0,W,H)}}
 const iz=window.iz={get S(){return S},SC,go,name:''};
 </script>
-<script src="sogut.js?v=2"></script>
-<script src="sogut-yil.js?v=2"></script>
+<script src="sogut.js?v=3"></script>
+<script src="sogut-yil.js?v=3"></script>
+<script src="deniz.js?v=3"></script>
 <script>
 resize();if(!W){W=390;H=740}
 {const c=CAG[new URLSearchParams(location.search).get('cag')]||CAG.magara;enter(SC[c.gerek||c.giris]?c.giris:'baslik')}
