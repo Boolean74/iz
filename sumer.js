@@ -62,13 +62,13 @@ muhur:{in(){this.no=(this.no||0)+1;KAYITS.yaz('muhur');this.r=0;this.ph=0;this.l
 sayi:{in(){this.no=(this.no||0)+1;KAYITS.yaz('sayi');this.i=0;this.h=[14,32,23];this.b=[];this.bas=0;this.t=0;this.son=0;this.tik=P.n;say('Kamışı kile bastın, izi kaldı.\nKüçük iz bir demek,\nyuvarlak iz on.');hint('Kısa dokun: 1. Basılı tut: 10');A.mix(.03,0);this.ui()},
  top(){return this.b.reduce((a,q)=>a+q,0)},
  ui(){if(this.b.length>=18)say('Kilde yer kalmadı. Sil,\non için parmağını basılı tut.');acts(['Sil',()=>{this.b=[];this.ui()},'yari',!this.b.length],['Tamam',()=>this.bitti(),'go yari',!this.b.length])},
- bitti(){const n=this.top(),h=this.h[this.i];if(n!==h){S.hata++;A.tone(147,.5,.08);say(n<h?`${n} etti. ${h-n} eksik.`:`${n} etti. ${n-h} fazla.`);return}acts();hint('');this.son=1;saz([330,392,494],140,.07);sonra(this,1500,()=>{if(++this.i<3){this.b=[];this.son=0;say(['','Bu sefer 32. Uzun iş\nama bir kere öğrendin mi...','Kayıkçı okudu: “Yirmi üç.”\nKimse çakıla bakmadı.'][this.i]);hint('Kısa dokun: 1. Basılı tut: 10');this.ui()}else{say('Çakıllara artık gerek yok.\nKile basılan iz yetiyor.');sonra(this,3600,()=>{say('Usta tabletine baktı, kaşını\nkaldırdı: “Yirmi üç, tamam.\nYirmi üç ne?”');sonra(this,4000,()=>acts(['Resmini çiz',()=>go('isaret'),'go']))})}})},
+ bitti(){const n=this.top(),h=this.h[this.i];if(n!==h){S.hata++;A.tone(147,.5,.08);say(n<h?`${n} etti. ${h-n} eksik.`:`${n} etti. ${n-h} fazla.`);return}acts();hint('');this.son=1;saz([330,392,494],140,.07);sonra(this,1500,()=>{if(++this.i<3){this.b=[];this.son=0;say(['','Bu sefer 32. Uzun iş\nama bir kere öğrendin mi...','Kayıkçı okudu: “Yirmi üç.”\nKimse çakıla bakmadı.'][this.i]);hint('Kısa dokun: 1. Basılı tut: 10');this.ui()}else{say('Çakıllara artık gerek yok.\nKile basılan iz yetiyor.');sonra(this,3600,()=>{say('Usta tabletine baktı, kaşını\nkaldırdı: “Yirmi üç, tamam.\nYirmi üç ne?”');sonra(this,4000,()=>acts(['Resmini çiz',()=>go('isaretSumer'),'go']))})}})},
  draw(dt){this.t+=dt;g.drawImage(depoIc(),0,0,W,H);const x=W*.12,y=H*.36,w=W*.76,h=H*.33;kilCiz(g,x,y,w,h,{sd:5});etiket(`${this.h[min(2,this.i)]} çuval`,W/2,H*.31);
   if(!this.son&&this.t>.6){if(P.on&&P.y>y-20*u&&P.y<y+h+20*u){if(P.n!==this.tik){this.tik=P.n;this.bas=.001;this.uz=0}if(this.bas){this.bas+=dt;if(this.bas>.42&&!this.uz&&this.b.length<18){this.uz=1;this.b.push(10);A.hit(170,.25,.6,'lowpass');this.ui()}}}else{if(this.bas&&!this.uz&&this.b.length<18){this.b.push(1);A.hit(420,.1,.4,'lowpass');this.ui()}this.bas=0}}
   const s=1.5*u,on=this.b.filter(q=>q===10).length,bir=this.b.length-on;for(let i=0;i<on;i++)onCiz(g,x+(32+i%8*32)*u,y+(38+(i/8|0)*30)*u,s);for(let i=0;i<bir;i++)birCiz(g,x+(30+i%9*28)*u,y+h*.55+(i/9|0)*36*u,s);if(this.bas&&!this.uz){const k=clamp(this.bas/.42);g.strokeStyle='#ffcf5a';g.lineWidth=4*u;g.beginPath();g.arc(P.x,P.y,30*u,-PI/2,-PI/2+TAU*k);g.stroke()}cizgi(g,'#e0c078',8*u,P.on?P.x:W*.88,P.on?P.y:H*.72,(P.on?P.x:W*.88)+30*u,(P.on?P.y:H*.72)-90*u)}},
 
 /* İşaretler: oyuncu kendi yazısını kurar */
-isaret:{in(){this.no=(this.no||0)+1;KAYITS.yaz('isaret');S.im=[];this.i=0;this.c=[];this.p=null;this.son=0;this.sor();A.mix(.03,0)},
+isaretSumer:{in(){this.no=(this.no||0)+1;KAYITS.yaz('isaretSumer');S.im=[];this.i=0;this.c=[];this.p=null;this.son=0;this.sor();A.mix(.03,0)},
  sor(){this.c=[];this.p=null;this.son=0;say(['Arpa nasıl çizilir?\nKimse söylemedi, çünkü\nkimse daha önce yapmadı.','Şimdi balık.\nBaşkası da görünce tanısın.','Bira. Küpünü mü çizersin,\nköpüğünü mü?','Son işaret sensin. Tabletin\nkimden olduğu bilinsin.\nKendin için bir işaret bul.'][this.i]);hint('Parmağınla kile çiz');this.ui()},
  boy(){let n=0;for(const p of this.c)for(let i=1;i<p.length;i++)n+=hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return n},
  k(){const w=min(W*.68,H*.36);return{w,x:W/2-w/2,y:H*.335}},
@@ -141,4 +141,4 @@ muzeSumer:{in(){say('');hint('');acts();KAYITS.sil();const c=$('shot').getContex
  out(){raporKapat()},draw(){g.fillStyle='#efe5d3';g.fillRect(0,0,W,H)}}
 });
 Object.assign(CAG.sumer,{yer:'Uruk\'ta',ilk:'depo',basla:'Saymaya başla',yazi:'MÖ 3300, Uruk.\nYazıyı sen bulacaksın.',
- devam:()=>{const k=KAYITS.oku();return k&&(()=>{S={...yeniSumer(),...k.S};go(k.sahne)})}});
+ devam:()=>{const k=KAYITS.oku();return k&&k.S.im&&(()=>{S={...yeniSumer(),...k.S};go(k.sahne==='isaret'?'isaretSumer':k.sahne)})}});
